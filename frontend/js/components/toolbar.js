@@ -8,6 +8,7 @@ import { ApiService } from '../api.js';
 import { ModalService } from './modal.js';
 import { FileIOService } from '../utils/fileIO.js';
 import { StorageService } from '../utils/storage.js';
+import { UploadReviewModal } from './uploadReviewModal.js';
 
 export class ToolbarComponent {
   constructor(containerEl) {
@@ -69,6 +70,12 @@ export class ToolbarComponent {
         </button>
         <input type="file" id="file-input-open-json" accept=".json,application/json" style="display: none;" />
 
+        <button id="btn-upload-paper" class="btn btn-secondary btn-sm" title="Upload an existing PDF or Word (.docx) question paper to auto-align">
+          <span>📤</span>
+          <span>Upload Question Paper</span>
+        </button>
+        <input type="file" id="file-input-upload-paper" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display: none;" />
+
         <div class="toolbar-divider"></div>
 
         <!-- Export Format Selector & Download Button -->
@@ -98,6 +105,8 @@ export class ToolbarComponent {
     const btnSaveJson = this.container.querySelector('#btn-save-json');
     const btnOpenJson = this.container.querySelector('#btn-open-json');
     const fileInputOpen = this.container.querySelector('#file-input-open-json');
+    const btnUploadPaper = this.container.querySelector('#btn-upload-paper');
+    const fileInputUpload = this.container.querySelector('#file-input-upload-paper');
     const formatSelect = this.container.querySelector('#select-export-format');
     const btnExport = this.container.querySelector('#btn-download-export');
     const btnPrint = this.container.querySelector('#btn-print-preview');
@@ -156,6 +165,22 @@ export class ToolbarComponent {
     // Open
     btnOpenJson.addEventListener('click', () => {
       fileInputOpen.click();
+    });
+
+    // Upload Question Paper (PDF / DOCX auto-alignment)
+    const uploadModal = new UploadReviewModal({
+      onPickAnotherFile: () => fileInputUpload.click()
+    });
+
+    btnUploadPaper.addEventListener('click', () => {
+      fileInputUpload.click();
+    });
+
+    fileInputUpload.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      fileInputUpload.value = '';
+      if (!file) return;
+      await uploadModal.startWithFile(file);
     });
 
     fileInputOpen.addEventListener('change', async (e) => {
